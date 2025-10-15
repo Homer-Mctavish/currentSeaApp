@@ -2,6 +2,7 @@
   description = "Template for Holochain app development";
 
   inputs = {
+    tauri-plugin-holochain.url = "github:darksoil-studio/tauri-plugin-holochain/main-0.5";
     holonix.url = "github:holochain/holonix/main-0.5";
 
     nixpkgs.follows = "holonix/nixpkgs";
@@ -10,7 +11,6 @@
     holochain-nix-builders.url = "github:darksoil-studio/holochain-nix-builders/main-0.5";
     scaffolding.url = "github:darksoil-studio/scaffolding/main-0.5";
     playground.url = "github:darksoil-studio/holochain-playground/main-0.5";
-    tauri-plugin-holochain.url = "github:darksoil-studio/tauri-plugin-holochain/main-0.5";
   };
 
   nixConfig = {
@@ -43,8 +43,20 @@
           , ...
           }: {
             devShells.default = pkgs.mkShell {
-              inputsFrom = [ 
-                inputs'.scaffolding.devShells.synchronized-pnpm
+              inputsFrom = [
+                inputs'.tauri-plugin-holochain.devShells.holochainTauriDev                inputs'.scaffolding.devShells.synchronized-pnpm
+                inputs'.holonix.devShells.default
+              ];
+              packages = [
+                inputs'.holochain-nix-builders.packages.holochain
+                inputs'.scaffolding.packages.hc-scaffold-happ
+                inputs'.tauri-plugin-holochain.packages.hc-pilot
+                inputs'.playground.packages.hc-playground
+              ];
+            };
+            devShells.androidDev = pkgs.mkShell {
+              inputsFrom = [
+                inputs'.tauri-plugin-holochain.devShells.holochainTauriAndroidDev                inputs'.scaffolding.devShells.synchronized-pnpm
                 inputs'.holonix.devShells.default
               ];
               packages = [

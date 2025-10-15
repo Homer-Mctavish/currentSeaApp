@@ -2,23 +2,29 @@
   "name": "currentSeaApp-dev",
   "private": true,
   "scripts": {
-    "start": "pnpm build:happ && UI_PORT=8888 concurrently -k \"pnpm -F ui start\" \"AGENTS=${AGENTS:-2} pnpm launch\" \"hc playground\"",
-    "launch": "concurrently-repeat  \"RUST_LOG=warn hc pilot workdir/currentSeaApp.happ --ui-port $UI_PORT\" $AGENTS",
+    "start": "AGENTS=2 pnpm network",
+    "launch": "concurrently-repeat \"pnpm tauri dev --no-watch\" $AGENTS",
     "test": "pnpm build:happ && pnpm -F tests test",
     "build:happ": "nix build -L .#currentSeaApp_happ.meta.debug -o workdir/currentSeaApp.happ",
-    "package": "nix build -L .#currentSeaApp_happ -o workdir/currentSeaApp.happ && pnpm -F ui package && hc web-app pack workdir"
+    "package": "nix build -L .#currentSeaApp_happ -o workdir/currentSeaApp.happ && pnpm -F ui package && hc web-app pack workdir",
+    "network": "pnpm build:happ && concurrently -k \"UI_PORT=1420 pnpm -F ui start\" \"pnpm launch\"",
+    "network:android": "pnpm build:happ && concurrently -k \"UI_PORT=1420 pnpm -F ui start\" \"pnpm tauri dev\" \"pnpm tauri android dev\"",
+    "build:zomes": "CARGO_TARGET_DIR=target cargo build --release --target wasm32-unknown-unknown --workspace --exclude currentSeaApp-tauri",
+    "tauri": "tauri"
   },
   "devDependencies": {
     "@trivago/prettier-plugin-sort-imports": "^4.3.0",
     "@eslint/js": "^9.0.0",
-    "concurrently": "^6.2.1",
+    "concurrently": "^8.2.2",
     "concurrently-repeat": "^0.0.1",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^9.1.0",
     "new-port-cli": "^1.0.0",
     "prettier": "^3.2.5",
     "typescript-eslint": "^8.0.0",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "@tauri-apps/cli": "^2.0.0",
+    "local-ip-address": "^1.0.0"
   },
   "type": "module",
   "engines": {

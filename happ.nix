@@ -19,7 +19,8 @@
         dnas = {
           # Include here the DNA packages for this hApp, e.g.:
           # my_dna = inputs'.some_input.packages.my_dna;
-          # This overrides all the "bundled" properties for the hApp manifest 
+          # This overrides all the "bundled" properties for the hApp manifest
+          lattice_flow = self'.packages.lattice_flow_dna;
         };
       };
   	};
